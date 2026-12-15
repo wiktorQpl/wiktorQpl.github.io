@@ -1,0 +1,2475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Exodus" />
+  <meta name="theme-color" content="#140f2d" />
+  <title>Exodus</title>
+
+  <!-- Inline SVG App Icon & Apple Touch Icon (Exodus style) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%235531e8'/%3E%3Cstop offset='55%25' stop-color='%23231559'/%3E%3Cstop offset='100%25' stop-color='%230e0b20'/%3E%3C/linearGradient%3E%3ClinearGradient id='e' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='52%25' stop-color='%23a855f7'/%3E%3Cstop offset='100%25' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='120' height='120' rx='28' fill='url(%23g)'/%3E%3Cpath d='M30 34 L72 22 L88 38 L46 48 Z' fill='url(%23e)'/%3E%3Cpath d='M30 60 L66 52 L76 64 L30 72 Z' fill='url(%23e)' opacity='0.94'/%3E%3Cpath d='M30 86 L72 98 L88 82 L46 72 Z' fill='url(%23e)'/%3E%3Cpolygon points='76,46 98,60 76,74' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" id="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%235630eb'/%3E%3Cstop offset='52%25' stop-color='%23221454'/%3E%3Cstop offset='100%25' stop-color='%230e0b1f'/%3E%3C/linearGradient%3E%3ClinearGradient id='wing' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%2338bdf8'/%3E%3Cstop offset='55%25' stop-color='%23a855f7'/%3E%3Cstop offset='100%25' stop-color='%2334d399'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23bg)'/%3E%3Cpath d='M44 48 L108 32 L134 56 L68 70 Z' fill='url(%23wing)'/%3E%3Cpath d='M44 90 L98 78 L112 94 L44 104 Z' fill='url(%23wing)' opacity='0.94'/%3E%3Cpath d='M44 132 L108 148 L134 124 L68 110 Z' fill='url(%23wing)'/%3E%3Cpolygon points='114,68 148,90 114,112' fill='%23ffffff'/%3E%3C/svg%3E" />
+
+  <style>
+    :root {
+      --bg-top: #3c2387;
+      --bg-mid: #21164d;
+      --bg-low: #110f24;
+      --glow-purple: rgba(149, 85, 255, 0.40);
+      --glow-blue: rgba(56, 189, 248, 0.18);
+      --pill-bg: rgba(46, 42, 78, 0.68);
+      --pill-active: #7246ff;
+      --card-bg: rgba(33, 30, 60, 0.68);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --dock-bg: rgba(34, 31, 64, 0.82);
+      --text-white: #ffffff;
+      --text-muted: #9894b8;
+      --green: #24dc79;
+      --red: #ff5b6e;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body[data-edit-mode="true"] [data-editable] {
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    html {
+      background-color: var(--bg-low);
+      overscroll-behavior: none;
+      height: 100%;
+    }
+
+    body {
+      background-color: var(--bg-low);
+      color: var(--text-white);
+      min-height: 100%;
+      width: 100%;
+      overscroll-behavior: none;
+      -webkit-overflow-scrolling: touch;
+      background-image:
+        radial-gradient(ellipse at 50% 6%, var(--glow-purple) 0%, transparent 58%),
+        radial-gradient(circle at 86% 18%, var(--glow-blue) 0%, transparent 46%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 34%, var(--bg-low) 84%);
+      background-attachment: fixed;
+      display: flex;
+      justify-content: center;
+    }
+
+    /* Full-bleed seamless mobile & desktop frame without black bars */
+    .phone-frame {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100dvh;
+      background-color: transparent;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      overflow-x: clip;
+      overscroll-behavior: none;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+    }
+
+    /* Seamless top/bottom extensions matching the exact top & bottom gradient colors */
+    .phone-frame::before {
+      content: "";
+      position: fixed;
+      top: -320px;
+      left: 0;
+      right: 0;
+      height: 340px;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-top) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .phone-frame::after {
+      content: "";
+      position: fixed;
+      bottom: -320px;
+      left: 0;
+      right: 0;
+      height: 340px;
+      background: var(--bg-low);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .phone-frame.has-wallpaper {
+      background-size: cover;
+      background-position: center;
+    }
+
+    .phone-frame > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Exodus-style top pull wave */
+    .ptr-wave-wrap {
+      position: fixed;
+      top: var(--safe-top);
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      height: 135px;
+      pointer-events: none;
+      z-index: 35;
+      overflow: hidden;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+    }
+    .ptr-wave-wrap.visible {
+      opacity: 1;
+    }
+    .ptr-wave-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transform-origin: top center;
+      transform: scaleY(0);
+      transition: transform 0.08s linear;
+    }
+    .ptr-wave-wrap.refreshing .ptr-wave-svg {
+      animation: yellowWaveSweep 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes yellowWaveSweep {
+      0% { transform: scaleY(1); opacity: 0.95; }
+      55% { transform: scaleY(1.25); opacity: 0.85; }
+      100% { transform: scaleY(0); opacity: 0; }
+    }
+
+    /* Edit mode strip */
+    .edit-strip {
+      display: none;
+      background: rgba(114, 70, 255, 0.34);
+      border-bottom: 1px solid rgba(196, 181, 253, 0.45);
+      color: #f5f3ff;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+      padding: 5px 12px;
+      letter-spacing: 0.3px;
+    }
+    body[data-edit-mode="true"] .edit-strip {
+      display: block;
+    }
+    body[data-edit-mode="true"] [data-editable] {
+      outline: 1.5px dashed #38bdf8;
+      background: rgba(56, 189, 248, 0.16);
+      border-radius: 6px;
+      padding: 0 5px;
+      cursor: text;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px 4px;
+      min-height: 54px;
+      z-index: 15;
+    }
+
+    .avatar-circle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease;
+    }
+    .avatar-circle-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .avatar-circle-btn:active {
+      transform: scale(0.92);
+    }
+    .avatar-circle-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .top-right-icons {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .round-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #d6d2f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s ease, color 0.15s ease;
+    }
+    .round-icon-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+    .round-icon-btn:active {
+      transform: scale(0.9);
+    }
+
+    .search-drawer {
+      max-height: 0;
+      opacity: 0;
+      overflow: hidden;
+      padding: 0 18px;
+      transition: max-height 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, padding 0.28s ease;
+      z-index: 14;
+    }
+    .search-drawer.open {
+      max-height: 64px;
+      opacity: 1;
+      padding: 6px 18px 8px;
+    }
+    .search-inner {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(16, 15, 32, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 13px;
+      padding: 9px 12px;
+    }
+    .search-inner input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: #ffffff;
+      font-size: 13.5px;
+      outline: none;
+    }
+
+    /* Pages — Exodus spring/glide transitions */
+    .page {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      padding-bottom: calc(108px + var(--safe-bottom));
+    }
+    .page.active {
+      display: flex;
+      animation: exodusPageEnter 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    @keyframes exodusPageEnter {
+      0% {
+        opacity: 0;
+        transform: translateY(14px) scale(0.985);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Modern Donut Ring Section */
+    .ring-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 20px 14px;
+    }
+    .ring-wrap {
+      position: relative;
+      width: 274px;
+      height: 274px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: radial-gradient(circle at 50% 45%, rgba(139, 92, 246, 0.16) 0%, rgba(56, 189, 248, 0.05) 55%, transparent 74%);
+      box-shadow: inset 0 0 36px rgba(139, 92, 246, 0.12), 0 18px 42px rgba(5, 4, 15, 0.42);
+    }
+    .ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+      overflow: visible;
+    }
+    .ring-arc {
+      transition: stroke-dasharray 0.65s cubic-bezier(0.22, 1, 0.36, 1), stroke-dashoffset 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+    }
+    .ring-center {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 18px;
+      width: 100%;
+    }
+
+    /* Animated swap slots for Primary (big) and Secondary (small below) */
+    .swap-stage {
+      position: relative;
+      width: 100%;
+      height: 72px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .slot-item {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      will-change: transform, opacity;
+    }
+
+    /* Sleek modern currency symbol pill/glyph inside the circle */
+    .bal-curr-sym {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #a78bfa 0%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+      filter: drop-shadow(0 0 10px rgba(167, 139, 250, 0.35));
+    }
+
+    .slot-primary {
+      color: #ffffff;
+      z-index: 2;
+    }
+    .slot-primary .bal-curr-sym {
+      font-size: 20px;
+      margin-right: 4px;
+      transform: translateY(-2px);
+    }
+    .slot-primary .bal-int {
+      font-size: 37px;
+      font-weight: 600;
+      letter-spacing: -1px;
+      line-height: 1.05;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+    .slot-primary .bal-dec {
+      font-size: 17px;
+      font-weight: 500;
+      color: #cbc7ea;
+      margin-left: 1px;
+    }
+
+    .slot-secondary {
+      margin-top: 5px;
+      color: #a9a5c9;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.15px;
+      z-index: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      padding: 2px 10px;
+      border-radius: 999px;
+    }
+    .slot-secondary .bal-curr-sym {
+      font-size: 12px;
+      margin-right: 3px;
+      transform: none;
+    }
+    .slot-secondary .bal-int {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0;
+    }
+    .slot-secondary .bal-dec {
+      font-size: 11.5px;
+      color: #9692b6;
+      margin-left: 0;
+    }
+
+    .swap-stage.animating .slot-primary {
+      animation: exodusRiseToBig 0.48s cubic-bezier(0.22, 1.18, 0.36, 1) forwards;
+    }
+    .swap-stage.animating .slot-secondary {
+      animation: exodusSinkToSmall 0.48s cubic-bezier(0.22, 1.18, 0.36, 1) forwards;
+    }
+
+    @keyframes exodusRiseToBig {
+      0% { transform: translateY(20px) scale(0.7); opacity: 0.3; }
+      65% { transform: translateY(-2px) scale(1.03); opacity: 1; }
+      100% { transform: translateY(0px) scale(1); opacity: 1; }
+    }
+    @keyframes exodusSinkToSmall {
+      0% { transform: translateY(-24px) scale(1.5); opacity: 0.2; }
+      100% { transform: translateY(0px) scale(1); opacity: 1; }
+    }
+
+    .bal-label {
+      margin-top: 6px;
+      font-size: 12px;
+      color: #9591b5;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      transition: opacity 0.2s ease;
+    }
+
+    .ring-cycle-btn {
+      margin-top: 9px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.04));
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e6e2ff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transition: transform 0.24s cubic-bezier(0.22, 1.25, 0.36, 1), background 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .ring-cycle-btn:hover {
+      background: linear-gradient(145deg, rgba(114, 70, 255, 0.5), rgba(114, 70, 255, 0.24));
+      border-color: rgba(167, 139, 250, 0.65);
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(114, 70, 255, 0.38);
+    }
+    .ring-cycle-btn:active {
+      transform: scale(0.86);
+    }
+    .ring-cycle-btn svg {
+      transition: transform 0.42s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+    .ring-cycle-btn.spinning svg {
+      transform: rotate(180deg);
+    }
+
+    /* Action Pills Row */
+    .action-pills-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 16px 16px;
+    }
+    .action-pill {
+      flex: 1;
+      height: 38px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      color: #eae8f8;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: transform 0.2s cubic-bezier(0.22, 1.25, 0.36, 1), background 0.16s ease, box-shadow 0.2s ease;
+    }
+    .action-pill:hover {
+      background: rgba(65, 60, 108, 0.85);
+      transform: translateY(-1px);
+    }
+    .action-pill:active {
+      transform: scale(0.94);
+    }
+    .action-pill.primary-pill {
+      background: linear-gradient(135deg, #7246ff 0%, #8c5cff 100%);
+      border-color: rgba(196, 181, 253, 0.4);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(114, 70, 255, 0.42);
+    }
+
+    /* Assets List */
+    .assets-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 0 16px;
+    }
+    .asset-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 13px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      transition: transform 0.22s cubic-bezier(0.22, 1.2, 0.36, 1), background 0.16s ease, border-color 0.16s ease, box-shadow 0.2s ease;
+      animation: cardStaggerIn 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+    .asset-card.stagger-anim {
+      animation-delay: var(--stagger, 0ms);
+    }
+    @keyframes cardStaggerIn {
+      0% { opacity: 0; transform: translateY(12px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .asset-card:hover {
+      background: rgba(46, 42, 82, 0.84);
+      border-color: rgba(255, 255, 255, 0.14);
+      transform: translateY(-1px);
+    }
+    .asset-card:active {
+      transform: scale(0.978);
+    }
+    .asset-card.pulse-updated {
+      animation: assetFlash 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes assetFlash {
+      0% { box-shadow: 0 0 0 0 rgba(36, 220, 121, 0.45); background: rgba(36, 220, 121, 0.14); }
+      100% { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.24); background: var(--card-bg); }
+    }
+
+    .asset-left {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+    }
+    .asset-icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: transform 0.25s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+    .asset-card:hover .asset-icon-box {
+      transform: scale(1.06) rotate(-2deg);
+    }
+    .asset-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .asset-title-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 14.5px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .asset-badge-tag {
+      font-size: 10.5px;
+      color: #9591b5;
+      font-weight: 600;
+    }
+    .asset-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: #9591b5;
+    }
+    .pct-down { color: var(--red); font-weight: 600; }
+    .pct-up { color: var(--green); font-weight: 600; }
+
+    .asset-right {
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .asset-qty {
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .asset-fiat {
+      font-size: 12px;
+      color: #9591b5;
+    }
+
+    /* Bottom Floating Dock */
+    .dock-wrap {
+      position: fixed;
+      bottom: calc(14px + var(--safe-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 440px;
+      padding: 0 56px;
+      z-index: 25;
+      pointer-events: none;
+    }
+    .dock-bar {
+      pointer-events: auto;
+      width: 100%;
+      height: 58px;
+      background: var(--dock-bg);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 0 12px;
+      box-shadow: 0 16px 38px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    .dock-btn {
+      width: 46px;
+      height: 44px;
+      border-radius: 15px;
+      background: transparent;
+      border: none;
+      color: #9591b5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.22, 1.3, 0.36, 1), color 0.15s ease, background 0.18s ease;
+    }
+    .dock-btn:hover { color: #ffffff; transform: translateY(-1px); }
+    .dock-btn:active { transform: scale(0.9); }
+    .dock-btn.active {
+      color: #ffffff;
+      background: rgba(114, 70, 255, 0.34);
+      transform: translateY(-1px);
+    }
+
+    /* Sub-pages */
+    .sub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px 8px;
+    }
+    .sub-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #a9a5c9;
+      text-transform: uppercase;
+    }
+    .card-panel {
+      margin: 10px 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 16px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Modern Crypto Selector Pills */
+    .crypto-selector-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .crypto-pill-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 10px;
+      border-radius: 14px;
+      background: rgba(16, 15, 31, 0.68);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #c2bee0;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1.25, 0.36, 1);
+    }
+    .crypto-pill-btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: #ffffff;
+    }
+    .crypto-pill-btn:active {
+      transform: scale(0.94);
+    }
+    .crypto-pill-btn.active {
+      background: linear-gradient(145deg, rgba(114, 70, 255, 0.42), rgba(56, 189, 248, 0.14));
+      border-color: rgba(196, 181, 253, 0.72);
+      color: #ffffff;
+      box-shadow: 0 6px 18px rgba(114, 70, 255, 0.32);
+    }
+    .crypto-mini-dot {
+      width: 19px;
+      height: 19px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    /* Trade mode switcher & keypad */
+    .trade-mode-tabs {
+      display: flex;
+      background: rgba(15, 14, 28, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 3px;
+      margin-bottom: 12px;
+      gap: 4px;
+    }
+    .trade-mode-tab {
+      flex: 1;
+      height: 32px;
+      border: none;
+      border-radius: 11px;
+      background: transparent;
+      color: #9e9abc;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .trade-mode-tab.active {
+      background: linear-gradient(135deg, #7246ff 0%, #8c5cff 100%);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(114, 70, 255, 0.38);
+    }
+
+    .keypad-display-box {
+      background: rgba(13, 12, 25, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin: 8px 0 12px;
+      text-align: center;
+      transition: border-color 0.2s ease, transform 0.16s ease;
+    }
+    .keypad-display-box.bump {
+      transform: scale(1.018);
+      border-color: rgba(196, 181, 253, 0.5);
+    }
+    .big-amount-box {
+      font-size: 32px;
+      font-weight: 600;
+      color: #ffffff;
+      letter-spacing: -0.6px;
+      line-height: 1.15;
+      min-height: 38px;
+      word-break: break-all;
+    }
+    .keypad-sub-convert {
+      margin-top: 5px;
+      font-size: 12.5px;
+      color: #a4a0c4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .unit-flip-chip {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #eae7ff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .unit-flip-chip:active { transform: scale(0.92); }
+
+    .phone-dialpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin: 10px 0 14px;
+    }
+    .dial-key {
+      height: 50px;
+      border-radius: 15px;
+      background: rgba(255, 255, 255, 0.065);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-size: 21px;
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.22, 1.35, 0.36, 1), background 0.14s ease, border-color 0.14s ease;
+    }
+    .dial-key .dial-sub {
+      font-size: 8.5px;
+      letter-spacing: 1.4px;
+      color: #9591b5;
+      font-weight: 600;
+      margin-top: 1px;
+      line-height: 1;
+    }
+    .dial-key:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    .dial-key:active {
+      transform: scale(0.91);
+      background: rgba(114, 70, 255, 0.4);
+      border-color: rgba(196, 181, 253, 0.55);
+    }
+    .dial-key.action-key {
+      font-size: 16px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #d6d2f0;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      margin: 8px 0 12px;
+    }
+    .preset-chip {
+      flex: 1;
+      height: 34px;
+      border-radius: 17px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #bebad8;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.16s cubic-bezier(0.22, 1.3, 0.36, 1), background 0.16s ease, color 0.16s ease;
+    }
+    .preset-chip:active { transform: scale(0.93); }
+    .preset-chip.active {
+      background: linear-gradient(135deg, #7246ff 0%, #8c5cff 100%);
+      border-color: rgba(196, 181, 253, 0.35);
+      color: #ffffff;
+    }
+    .kv-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      font-size: 13.5px;
+    }
+    .kv-line select {
+      background: #141326;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .cta-btn {
+      width: 100%;
+      height: 50px;
+      border-radius: 25px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: linear-gradient(135deg, #7246ff 0%, #8c5cff 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(114, 70, 255, 0.45);
+      transition: transform 0.2s cubic-bezier(0.22, 1.25, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .cta-btn:hover { filter: brightness(1.06); transform: translateY(-1px); }
+    .cta-btn:active { transform: scale(0.97); }
+
+    /* Settings & Profile */
+    .settings-wrap {
+      padding: 6px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .sec-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: #9591b5;
+      text-transform: uppercase;
+      padding-left: 4px;
+      margin-top: 2px;
+    }
+    .exodus-brand-card {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, rgba(114, 70, 255, 0.26), rgba(56, 189, 248, 0.1));
+      border: 1px solid rgba(196, 181, 253, 0.28);
+      border-radius: 18px;
+      padding: 12px 14px;
+    }
+    .exodus-icon-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      overflow: hidden;
+      flex-shrink: 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.38);
+    }
+    .avatar-lg {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #7246ff 0%, #382282 100%);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 21px;
+      font-weight: 700;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .avatar-lg img { width: 100%; height: 100%; object-fit: cover; }
+    .input-sm {
+      width: 100%;
+      background: #131224;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 8px 11px;
+      color: #ffffff;
+      font-size: 12.5px;
+      outline: none;
+    }
+    .btn-sm {
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0 12px;
+      transition: transform 0.16s ease, background 0.16s ease;
+    }
+    .btn-sm:active { transform: scale(0.94); }
+    .btn-sm.danger { color: var(--red); border-color: rgba(255, 91, 110, 0.38); }
+
+    .pencil-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #d6d2f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .pencil-btn.active {
+      background: var(--pill-active);
+      border-color: var(--pill-active);
+      color: #ffffff;
+    }
+
+    .edit-drawer {
+      display: none;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .edit-drawer.open { display: block; }
+    .edit-grid-row {
+      display: grid;
+      grid-template-columns: 56px 1fr 1fr;
+      gap: 7px;
+      align-items: center;
+      margin-top: 7px;
+    }
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .theme-opt {
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 8px 4px;
+      background: rgba(255, 255, 255, 0.04);
+      color: #ffffff;
+      font-size: 11px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .theme-opt.active {
+      border-color: #c4b5fd;
+      background: rgba(114, 70, 255, 0.24);
+    }
+    .theme-dot { width: 22px; height: 22px; border-radius: 50%; }
+
+    .switch-box {
+      position: relative;
+      display: inline-block;
+      width: 44px;
+      height: 24px;
+    }
+    .switch-box input { opacity: 0; width: 0; height: 0; }
+    .switch-slider {
+      position: absolute;
+      inset: 0;
+      background: #333154;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .switch-slider::before {
+      content: "";
+      position: absolute;
+      width: 18px;
+      height: 18px;
+      left: 3px;
+      top: 3px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: 0.2s;
+    }
+    .switch-box input:checked + .switch-slider { background: var(--pill-active); }
+    .switch-box input:checked + .switch-slider::before { transform: translateX(20px); }
+
+    /* Sheet & Toast */
+    .sheet-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(7, 6, 14, 0.72);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      z-index: 60;
+      align-items: flex-end;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+    }
+    .sheet-bg.open { display: flex; opacity: 1; }
+    .sheet-card {
+      width: 100%;
+      max-width: 440px;
+      background: #1d1b34;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px calc(28px + var(--safe-bottom));
+      transform: translateY(100%);
+      transition: transform 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .sheet-bg.open .sheet-card { transform: translateY(0); }
+
+    .toast {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-90px);
+      background: rgba(43, 40, 76, 0.94);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(167, 139, 250, 0.65);
+      color: #ffffff;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      transition: transform 0.32s cubic-bezier(0.22, 1.25, 0.36, 1);
+      z-index: 100;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body data-edit-mode="false">
+
+  <div class="toast" id="toast">Updated</div>
+
+  <div class="phone-frame" id="phone-frame">
+    <!-- SOFT YELLOW PULL-TO-REFRESH WAVE -->
+    <div class="ptr-wave-wrap" id="ptr-wave-wrap">
+      <svg class="ptr-wave-svg" id="ptr-wave-svg" viewBox="0 0 440 135" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="yellowWaveGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#fde047" stop-opacity="0.48" />
+            <stop offset="55%" stop-color="#facc15" stop-opacity="0.22" />
+            <stop offset="100%" stop-color="#eab308" stop-opacity="0" />
+          </linearGradient>
+        </defs>
+        <path d="M0,0 L440,0 L440,76 Q330,128 220,88 T0,84 Z" fill="url(#yellowWaveGrad)" />
+      </svg>
+    </div>
+
+    <div class="edit-strip">Edit Mode ON — tap any number to edit</div>
+
+    <!-- TOP HEADER -->
+    <header class="top-bar" id="main-top-bar">
+      <button class="avatar-circle-btn" id="top-profile-btn" onclick="openPage('settings')" title="Profile & Settings">
+        <span id="top-avatar-inner"></span>
+      </button>
+
+      <div class="top-right-icons">
+        <button class="round-icon-btn" onclick="toggleSearch()" title="Search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/>
+          </svg>
+        </button>
+        <button class="round-icon-btn" onclick="openActivity()" title="History">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- SEARCH DRAWER -->
+    <div class="search-drawer" id="search-drawer">
+      <div class="search-inner">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#8b88a6" stroke-width="2">
+          <circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.5" y2="16.5"/>
+        </svg>
+        <input type="text" id="search-input" placeholder="Search Bitcoin, Solana, Ethereum..." oninput="renderPortfolio(false)" />
+      </div>
+    </div>
+
+    <!-- MAIN PORTFOLIO PAGE -->
+    <main id="page-portfolio" class="page active">
+      <section class="ring-hero">
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 274 274" id="donut-ring"></svg>
+          <div class="ring-center">
+            <div class="swap-stage" id="swap-stage">
+              <div class="slot-item slot-primary" id="slot-primary">
+                <span class="bal-curr-sym" id="prim-sym">$</span>
+                <span class="bal-int" id="prim-int" data-editable="manualTotal">557,301</span>
+                <span class="bal-dec" id="prim-dec">.86</span>
+              </div>
+
+              <div class="slot-item slot-secondary" id="slot-secondary">
+                <span class="bal-curr-sym" id="sec-sym">₿</span>
+                <span class="bal-int" id="sec-int">7.0994</span>
+                <span class="bal-dec" id="sec-dec"></span>
+              </div>
+            </div>
+
+            <div class="bal-label" id="ring-sub-label">Crypto</div>
+
+            <button class="ring-cycle-btn" id="ring-cycle-btn" onclick="cycleRingUnit()" title="Switch fiat and crypto">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+                <path d="M16 16h5v5"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- BUY | RECEIVE | SEND | SELL -->
+      <section class="action-pills-bar">
+        <button class="action-pill primary-pill" onclick="openTradePage('buy')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+            <line x1="12" y1="5" x2="12" y2="19"/><polyline points="7 14 12 19 17 14"/>
+          </svg>
+          <span>Buy</span>
+        </button>
+        <button class="action-pill" onclick="openReceiveModal()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <polyline points="8 17 12 21 16 17"/><line x1="12" y1="3" x2="12" y2="21"/>
+          </svg>
+          <span>Receive</span>
+        </button>
+        <button class="action-pill" onclick="openSendModal()">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="7" y1="17" x2="17" y2="7"/><polyline points="8 7 17 7 17 16"/>
+          </svg>
+          <span>Send</span>
+        </button>
+        <button class="action-pill" onclick="openTradePage('sell')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="12" y1="19" x2="12" y2="5"/><polyline points="7 10 12 5 17 10"/>
+          </svg>
+          <span>Sell</span>
+        </button>
+      </section>
+
+      <!-- ASSETS CARDS -->
+      <section class="assets-list" id="assets-list"></section>
+    </main>
+
+    <!-- SWAP PAGE -->
+    <section id="page-swap" class="page">
+      <div class="sub-header">
+        <button class="round-icon-btn" onclick="openPage('portfolio')" title="Back">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+          </svg>
+        </button>
+        <span class="sub-title">SWAP</span>
+        <div style="width:36px;"></div>
+      </div>
+
+      <div class="card-panel">
+        <div class="sec-label" style="padding-left:0; margin-bottom:6px;">From Asset</div>
+        <div class="crypto-selector-strip" id="swap-from-pills"></div>
+
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:#9591b5; margin-bottom:8px;">
+          <span id="swap-have-txt">Have 1,266.829946 SOL</span>
+          <span id="swap-from-fiat">$122,565.80</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <select id="swap-from" onchange="onSwapSelectChange('from')" style="background:transparent;border:none;color:#fff;font-size:20px;font-weight:600;outline:none;"></select>
+          <input type="number" step="any" id="swap-in-amt" value="100" oninput="calcSwap()" style="background:transparent;border:none;color:#fff;font-size:26px;text-align:right;width:160px;outline:none;" />
+        </div>
+
+        <div style="height:1px; background:rgba(255,255,255,0.08); margin:16px 0; display:flex; justify-content:flex-end; align-items:center;">
+          <button class="round-icon-btn" onclick="flipSwap()" style="margin-top:0; width:34px; height:34px;">⇅</button>
+        </div>
+
+        <div class="sec-label" style="padding-left:0; margin-bottom:6px;">To Asset</div>
+        <div class="crypto-selector-strip" id="swap-to-pills"></div>
+
+        <div style="display:flex; justify-content:space-between; font-size:12px; color:#9591b5; margin-bottom:8px;">
+          <span id="swap-want-txt">Want BTC</span>
+          <span id="swap-to-fiat">$9,606.75</span>
+        </div>
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <select id="swap-to" onchange="onSwapSelectChange('to')" style="background:transparent;border:none;color:#fff;font-size:20px;font-weight:600;outline:none;"></select>
+          <input type="text" id="swap-out-amt" readonly value="0.12238" style="background:transparent;border:none;color:#96c7ff;font-size:26px;text-align:right;width:160px;outline:none;" />
+        </div>
+
+        <div class="preset-row">
+          <button class="preset-chip" onclick="setSwapPct(0.1, this)">MIN</button>
+          <button class="preset-chip active" onclick="setSwapPct(0.5, this)">HALF</button>
+          <button class="preset-chip" onclick="setSwapPct(1.0, this)">ALL</button>
+        </div>
+
+        <button class="cta-btn" onclick="executeSwap()">Swap</button>
+      </div>
+    </section>
+
+    <!-- BUY / SELL PAGE WITH PHONE DIALER KEYPAD -->
+    <section id="page-trade" class="page">
+      <div class="sub-header">
+        <button class="round-icon-btn" onclick="openPage('portfolio')" title="Back">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+          </svg>
+        </button>
+        <span class="sub-title" id="trade-heading">BUY CRYPTO</span>
+        <div style="width:36px;"></div>
+      </div>
+
+      <div class="card-panel" style="padding:14px;">
+        <div class="trade-mode-tabs">
+          <button class="trade-mode-tab active" id="tab-buy" onclick="switchTradeSide('buy')">Buy</button>
+          <button class="trade-mode-tab" id="tab-sell" onclick="switchTradeSide('sell')">Sell</button>
+        </div>
+
+        <div class="crypto-selector-strip" id="trade-crypto-pills"></div>
+
+        <div class="kv-line" style="border-top:none; padding:2px 0 8px;">
+          <span style="color:#9591b5; font-size:12.5px;">Asset</span>
+          <select id="trade-asset" onchange="onTradeAssetChange()"></select>
+        </div>
+
+        <div class="keypad-display-box" id="keypad-display-box">
+          <div class="big-amount-box" id="trade-big-val">$1,000</div>
+          <div class="keypad-sub-convert">
+            <span id="trade-alt-val">≈ 0.01274 BTC</span>
+            <button class="unit-flip-chip" type="button" onclick="toggleInputUnitMode()">⇄ Input in <span id="input-unit-badge">BTC</span></button>
+          </div>
+        </div>
+
+        <div class="preset-row">
+          <button class="preset-chip" id="t-pre-1" onclick="pickTradePreset(250, this)">$250</button>
+          <button class="preset-chip active" id="t-pre-2" onclick="pickTradePreset(1000, this)">$1,000</button>
+          <button class="preset-chip" id="t-pre-3" onclick="pickTradePreset(5000, this)">$5,000</button>
+        </div>
+
+        <!-- PHONE DIALER KEYPAD -->
+        <div class="phone-dialpad" id="phone-dialpad">
+          <button class="dial-key" type="button" onclick="pressDialKey('1')">1<span class="dial-sub">&nbsp;</span></button>
+          <button class="dial-key" type="button" onclick="pressDialKey('2')">2<span class="dial-sub">ABC</span></button>
+          <button class="dial-key" type="button" onclick="pressDialKey('3')">3<span class="dial-sub">DEF</span></button>
+          <button class="dial-key" type="button" onclick="pressDialKey('4')">4<span class="dial-sub">GHI</span></button>
+          <button class="dial-key" type="button" onclick="pressDialKey('5')">5<span class="dial-sub">JKL</span></button>
+          <button class="dial-key" type="button" onclick="pressDialKey('6')">6<span class="dial-sub">MNO</span></button>
+          <button class="dial-key" type="button" onclick="pressDialKey('7')">7<span class="dial-sub">PQRS</span></button>
+          <button class="dial-key" type="button" onclick="pressDialKey('8')">8<span class="dial-sub">TUV</span></button>
+          <button class="dial-key" type="button" onclick="pressDialKey('9')">9<span class="dial-sub">WXYZ</span></button>
+          <button class="dial-key action-key" type="button" onclick="pressDialKey('.')">.</button>
+          <button class="dial-key" type="button" onclick="pressDialKey('0')">0<span class="dial-sub">+</span></button>
+          <button class="dial-key action-key" type="button" onclick="pressBackspace()" title="Delete">⌫</button>
+        </div>
+
+        <div class="kv-line" style="padding:8px 0 12px;">
+          <span style="color:#9591b5; font-size:12.5px;">Balance after trade</span>
+          <span id="trade-after-bal" style="color:var(--green); font-weight:600; font-size:12.5px;">2.81526 BTC</span>
+        </div>
+
+        <button class="cta-btn" id="trade-submit-btn" onclick="confirmTrade()">Buy Now</button>
+      </div>
+    </section>
+
+    <!-- SETTINGS & PROFILE PAGE -->
+    <section id="page-settings" class="page">
+      <div class="sub-header">
+        <button class="round-icon-btn" onclick="openPage('portfolio')" title="Back">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+          </svg>
+        </button>
+        <span class="sub-title">PROFILE & SETTINGS</span>
+        <button class="pencil-btn" id="pencil-btn" onclick="togglePencilDrawer()" title="Edit balances">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="settings-wrap">
+        <!-- EXODUS ICON & HOME SCREEN GUIDE -->
+        <div class="exodus-brand-card">
+          <div class="exodus-icon-badge" id="exodus-brand-icon"></div>
+          <div style="flex:1;">
+            <div style="font-size:14px; font-weight:700; color:#ffffff;">Exodus Home Screen</div>
+            <div style="font-size:11.5px; color:#c2bee0; line-height:1.35; margin-top:2px;">
+              Safari → Share <span style="color:#fff;font-weight:600;">↑</span> → <b>Add to Home Screen</b>
+            </div>
+          </div>
+          <button class="btn-sm" onclick="openHomeScreenGuide()">Guide</button>
+        </div>
+
+        <!-- PROFILE -->
+        <div class="sec-label">Profile</div>
+        <div class="card-panel" style="margin:0;">
+          <div style="display:flex; align-items:center; gap:13px;">
+            <div class="avatar-lg" id="settings-avatar-lg"></div>
+            <div style="flex:1; display:flex; flex-direction:column; gap:8px;">
+              <input type="text" class="input-sm" id="profile-name-inp" placeholder="Profile name" oninput="setProfileName(this.value)" />
+              <div style="display:flex; gap:8px;">
+                <label class="btn-sm" style="display:flex;align-items:center;">
+                  Avatar Photo
+                  <input type="file" accept="image/*" style="display:none;" onchange="onAvatarUpload(event)" />
+                </label>
+                <button class="btn-sm" onclick="clearAvatar()">Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- PENCIL EDIT DRAWER -->
+          <div class="edit-drawer" id="pencil-drawer">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:12px; font-weight:600; color:#dcd8f5;">Tap Numbers Directly on Screen</span>
+              <label class="switch-box">
+                <input type="checkbox" id="edit-mode-toggle" onchange="toggleDirectEdit(this.checked)" />
+                <span class="switch-slider"></span>
+              </label>
+            </div>
+            <div id="edit-inputs-list"></div>
+            <div style="display:flex; gap:8px; margin-top:12px;">
+              <button class="btn-sm" style="flex:1;" onclick="saveEditDrawer()">Save</button>
+              <button class="btn-sm danger" style="flex:1;" onclick="resetAll()">Defaults</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- CURRENCY CONVERSION -->
+        <div class="sec-label">Currency</div>
+        <div class="card-panel" style="margin:0;">
+          <div class="kv-line" style="border-top:none; padding-top:0;">
+            <div>
+              <div style="font-size:13.5px; font-weight:500;">Display Currency</div>
+              <div style="font-size:11.5px; color:#9591b5;" id="fx-hint">1 USD = 1.00 USD</div>
+            </div>
+            <select id="curr-select" onchange="setFiatCurrency(this.value)">
+              <option value="USD">USD ($)</option>
+              <option value="PLN">PLN (zł)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="CHF">CHF (Fr)</option>
+              <option value="JPY">JPY (¥)</option>
+              <option value="CAD">CAD (C$)</option>
+              <option value="AUD">AUD (A$)</option>
+              <option value="CZK">CZK (Kč)</option>
+              <option value="NOK">NOK (kr)</option>
+            </select>
+          </div>
+          <div class="kv-line" style="padding-bottom:0;">
+            <div>
+              <div style="font-size:13.5px; font-weight:500;">Ring Crypto (🔄)</div>
+              <div style="font-size:11.5px; color:#9591b5;">Selected asset when toggling ring</div>
+            </div>
+            <select id="ring-crypto-select" onchange="setPreferredRingCrypto(this.value)">
+              <option value="BTC">Bitcoin (BTC)</option>
+              <option value="SOL">Solana (SOL)</option>
+              <option value="ETH">Ethereum (ETH)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- THEME & WALLPAPER -->
+        <div class="sec-label">Appearance & Wallpaper</div>
+        <div class="card-panel" style="margin:0;">
+          <div style="font-size:12.5px; color:#d6d2f0;">Theme</div>
+          <div class="theme-grid" id="theme-grid">
+            <button class="theme-opt active" data-t="violet" onclick="setTheme('violet')">
+              <span class="theme-dot" style="background:linear-gradient(135deg,#7246ff,#21164d);"></span>
+              <span>Violet</span>
+            </button>
+            <button class="theme-opt" data-t="ocean" onclick="setTheme('ocean')">
+              <span class="theme-dot" style="background:linear-gradient(135deg,#0284c7,#0b172a);"></span>
+              <span>Ocean</span>
+            </button>
+            <button class="theme-opt" data-t="emerald" onclick="setTheme('emerald')">
+              <span class="theme-dot" style="background:linear-gradient(135deg,#059669,#0b211b);"></span>
+              <span>Emerald</span>
+            </button>
+            <button class="theme-opt" data-t="amber" onclick="setTheme('amber')">
+              <span class="theme-dot" style="background:linear-gradient(135deg,#d97706,#21170c);"></span>
+              <span>Amber</span>
+            </button>
+          </div>
+
+          <div class="kv-line" style="margin-top:12px; padding-bottom:0;">
+            <div>
+              <div style="font-size:13px; font-weight:500;">Wallpaper</div>
+              <div style="font-size:11px; color:#9591b5;">Background image</div>
+            </div>
+            <div style="display:flex; gap:7px;">
+              <label class="btn-sm" style="display:flex;align-items:center;">
+                Choose
+                <input type="file" accept="image/*" style="display:none;" onchange="onWallpaperUpload(event)" />
+              </label>
+              <button class="btn-sm" onclick="clearWallpaper()">Off</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLOATING BOTTOM DOCK: 3 MAIN ICONS -->
+    <div class="dock-wrap">
+      <nav class="dock-bar">
+        <button class="dock-btn active" data-nav="portfolio" onclick="openPage('portfolio')" title="Wallet">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 7H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3h-4a2 2 0 0 1 0-4h4V9a2 2 0 0 0-2-2zm-2 7a1 1 0 1 1 0-2 1 1 0 0 1 0 2z"/>
+          </svg>
+        </button>
+        <button class="dock-btn" data-nav="swap" onclick="openPage('swap')" title="Swap">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <polyline points="17 2 21 6 17 10"/><line x1="3" y1="6" x2="21" y2="6"/>
+            <polyline points="7 22 3 18 7 14"/><line x1="21" y1="18" x2="3" y2="18"/>
+          </svg>
+        </button>
+        <button class="dock-btn" data-nav="trade" onclick="openTradePage('buy')" title="Currency">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="9.5"/>
+            <path d="M12 6.5v11M14.6 9.2c0-.9-1.1-1.6-2.6-1.6s-2.6.7-2.6 1.6 1.1 1.4 2.6 1.7 2.6.7 2.6 1.7-1.1 1.6-2.6 1.6-2.6-.7-2.6-1.6"/>
+          </svg>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <!-- MODAL SHEET -->
+  <div class="sheet-bg" id="sheet-bg" onclick="if(event.target.id==='sheet-bg') closeSheet()">
+    <div class="sheet-card" id="sheet-card" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <script>
+    const KEY = 'exodus_exact_ref_v7';
+
+    const EXODUS_LOGO_SVG = `
+      <svg width="44" height="44" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="exBg" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#5630eb"/>
+            <stop offset="55%" stop-color="#221454"/>
+            <stop offset="100%" stop-color="#0e0b1f"/>
+          </linearGradient>
+          <linearGradient id="exBeam" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8"/>
+            <stop offset="55%" stop-color="#a855f7"/>
+            <stop offset="100%" stop-color="#22d3ee"/>
+          </linearGradient>
+        </defs>
+        <rect width="120" height="120" rx="28" fill="url(#exBg)"/>
+        <path d="M28 34 L72 22 L88 38 L46 48 Z" fill="url(#exBeam)"/>
+        <path d="M28 60 L66 52 L76 64 L28 72 Z" fill="url(#exBeam)" opacity="0.94"/>
+        <path d="M28 86 L72 98 L88 82 L46 72 Z" fill="url(#exBeam)"/>
+        <polygon points="76,46 98,60 76,74" fill="#ffffff"/>
+      </svg>
+    `;
+
+    const CURRENCIES = {
+      USD: { sym: '$', rate: 1.00, suffix: false, dec: 2 },
+      PLN: { sym: 'zł', rate: 4.04, suffix: true, dec: 2 },
+      EUR: { sym: '€', rate: 0.92, suffix: false, dec: 2 },
+      GBP: { sym: '£', rate: 0.79, suffix: false, dec: 2 },
+      CHF: { sym: 'CHF ', rate: 0.88, suffix: false, dec: 2 },
+      JPY: { sym: '¥', rate: 153.50, suffix: false, dec: 0 },
+      CAD: { sym: 'C$', rate: 1.39, suffix: false, dec: 2 },
+      AUD: { sym: 'A$', rate: 1.54, suffix: false, dec: 2 },
+      CZK: { sym: 'Kč', rate: 23.40, suffix: true, dec: 2 },
+      NOK: { sym: 'kr', rate: 10.85, suffix: true, dec: 2 }
+    };
+
+    const PALETTES = {
+      violet: { top: '#3c2387', mid: '#21164d', low: '#110f24', glowP: 'rgba(149, 85, 255, 0.40)', glowB: 'rgba(56, 189, 248, 0.18)', pill: '#7246ff', dock: 'rgba(34, 31, 64, 0.82)' },
+      ocean:  { top: '#0e294b', mid: '#091930', low: '#060d1a', glowP: 'rgba(14, 165, 233, 0.34)', glowB: 'rgba(56, 189, 248, 0.16)', pill: '#0284c7', dock: 'rgba(14, 30, 56, 0.86)' },
+      emerald:{ top: '#11382e', mid: '#0b241d', low: '#061410', glowP: 'rgba(16, 185, 129, 0.32)', glowB: 'rgba(52, 211, 153, 0.14)', pill: '#059669', dock: 'rgba(16, 42, 35, 0.86)' },
+      amber:  { top: '#382712', mid: '#23190c', low: '#120d07', glowP: 'rgba(245, 158, 11, 0.32)', glowB: 'rgba(251, 191, 36, 0.12)', pill: '#d97706', dock: 'rgba(42, 31, 17, 0.86)' }
+    };
+
+    const LOGOS = {
+      btc: `<svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff"><path d="M16.4 11.2c.6-.7.8-1.5.6-2.5-.3-1.5-1.6-2.2-3.4-2.4V4.5h-1.3v1.8h-1V4.5H9.7v1.8H7.2v1.4h.9c.5 0 .7.2.7.6v7.4c0 .4-.2.6-.7.6h-.9v1.4h2.5v1.8h1.3v-1.8h1v1.8h1.3v-1.8c2.3-.2 3.8-1 4.1-2.9.2-1.4-.4-2.4-1.3-3.4zm-5.2-3.6h1.5c1 0 1.8.4 1.8 1.3 0 .9-.8 1.3-1.8 1.3h-1.5V7.6zm1.9 8.4h-1.9v-2.9h1.9c1.2 0 2 .5 2 1.4 0 1-.8 1.5-2 1.5z"/></svg>`,
+      sol: `<svg width="19" height="19" viewBox="0 0 24 24" fill="#ffffff"><path d="M4.5 17.2h12.8l2.2-2.2H6.7l-2.2 2.2zm0-4h15l-2.2-2.2H4.5v2.2zm2.2-6.2L4.5 9.2h12.8l2.2-2.2H6.7z"/></svg>`,
+      eth: `<svg width="20" height="20" viewBox="0 0 24 24" fill="#ffffff"><polygon points="12 2.5 6 12.2 12 15.8 18 12.2 12 2.5"/><polygon points="12 17.2 6 13.6 12 21.5 18 13.6 12 17.2" opacity="0.82"/></svg>`
+    };
+
+    const DEFAULTS = {
+      editMode: false,
+      pencilOpen: false,
+      autoSum: true,
+      ringUnit: 'FIAT',
+      preferredRingCrypto: 'BTC',
+      currency: 'USD',
+      theme: 'violet',
+      wallpaper: '',
+      profileName: '',
+      avatar: '',
+      manualTotalUsd: 557301.86,
+      tradeSide: 'buy',
+      tradeInputMode: 'FIAT',
+      tradeRawStr: '1000',
+      tradeAssetIdx: 0,
+      assets: [
+        { id: 'btc', name: 'Bitcoin', symbol: 'BTC', amount: 2.80252, priceUsd: 78500.78, change: '-3.2%', color: '#f5b027', badge: '', addr: 'bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh' },
+        { id: 'sol', name: 'Solana', symbol: 'SOL', amount: 1266.829946, priceUsd: 96.75, change: '-5.2%', color: '#24e5b8', badge: '%', addr: '7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU' },
+        { id: 'eth', name: 'Ethereum', symbol: 'ETH', amount: 44.95, priceUsd: 2255.20, change: '-4.3%', color: '#8f96ff', badge: '%', addr: '0x71C7656EC7ab88b098defB751B7401B5f6d8976F' }
+      ],
+      txs: [
+        { title: 'Received BTC', sub: 'Today, 09:14', amt: '+0.45000 BTC', usd: 35325.35, pos: true },
+        { title: 'Swapped SOL → BTC', sub: 'Yesterday', amt: '+1.20000 BTC', usd: 94200.93, pos: true },
+        { title: 'Received ETH', sub: 'Dec 11', amt: '+14.95 ETH', usd: 33720.24, pos: true }
+      ]
+    };
+
+    let state = loadState();
+    let lastHighlightedAssetId = null;
+
+    function clone(x) { return JSON.parse(JSON.stringify(x)); }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(KEY);
+        if (!raw) return clone(DEFAULTS);
+        const p = JSON.parse(raw);
+        return { ...clone(DEFAULTS), ...p, assets: Array.isArray(p.assets) && p.assets.length ? p.assets : clone(DEFAULTS).assets };
+      } catch (_) {
+        return clone(DEFAULTS);
+      }
+    }
+
+    function save() {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (_) {}
+    }
+
+    function cur() { return CURRENCIES[state.currency] || CURRENCIES.USD; }
+    function toCur(usd) { return Number(usd || 0) * cur().rate; }
+    function fromCur(val) { return cur().rate > 0 ? Number(val || 0) / cur().rate : 0; }
+
+    function fmt(num, dec = 2) {
+      const n = Number(num);
+      if (!Number.isFinite(n)) return '0' + (dec > 0 ? '.' + '0'.repeat(dec) : '');
+      return n.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+    }
+
+    function fmtMoney(usd) {
+      const c = cur();
+      const v = fmt(toCur(usd), c.dec);
+      return c.suffix ? `${v} ${c.sym}` : `${c.sym}${v}`;
+    }
+
+    function parseNum(str) {
+      const n = parseFloat(String(str).replace(/[^0-9.-]/g, ''));
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.remove('show'), 1800);
+    }
+
+    /* THEME, WALLPAPER, EXODUS ICON & AVATAR */
+    function applyStyle() {
+      const p = PALETTES[state.theme] || PALETTES.violet;
+      const r = document.documentElement;
+      r.style.setProperty('--bg-top', p.top);
+      r.style.setProperty('--bg-mid', p.mid);
+      r.style.setProperty('--bg-low', p.low);
+      r.style.setProperty('--glow-purple', p.glowP);
+      r.style.setProperty('--glow-blue', p.glowB);
+      r.style.setProperty('--pill-active', p.pill);
+      r.style.setProperty('--dock-bg', p.dock);
+
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) themeMeta.setAttribute('content', p.top);
+
+      const brandBox = document.getElementById('exodus-brand-icon');
+      if (brandBox) brandBox.innerHTML = EXODUS_LOGO_SVG;
+
+      const frame = document.getElementById('phone-frame');
+      if (state.wallpaper) {
+        frame.classList.add('has-wallpaper');
+        frame.style.backgroundImage = `url("${state.wallpaper}")`;
+      } else {
+        frame.classList.remove('has-wallpaper');
+        frame.style.backgroundImage = '';
+      }
+
+      document.querySelectorAll('.theme-opt').forEach(b => b.classList.toggle('active', b.dataset.t === state.theme));
+
+      const topAv = document.getElementById('top-avatar-inner');
+      const lgAv = document.getElementById('settings-avatar-lg');
+
+      if (state.avatar) {
+        topAv.innerHTML = `<img src="${state.avatar}" alt="Avatar" />`;
+        lgAv.innerHTML = `<img src="${state.avatar}" alt="Avatar" />`;
+      } else if (state.profileName && state.profileName.trim()) {
+        const init = state.profileName.trim().charAt(0).toUpperCase();
+        topAv.textContent = init;
+        lgAv.textContent = init;
+      } else {
+        topAv.innerHTML = EXODUS_LOGO_SVG.replace('width="44" height="44"', 'width="38" height="38"').replace('rx="28"', 'rx="19"');
+        lgAv.innerHTML = EXODUS_LOGO_SVG.replace('width="44" height="44"', 'width="56" height="56"').replace('rx="28"', 'rx="28"');
+      }
+
+      const nameInp = document.getElementById('profile-name-inp');
+      if (nameInp && document.activeElement !== nameInp) nameInp.value = state.profileName || '';
+    }
+
+    function setProfileName(v) { state.profileName = v; save(); applyStyle(); }
+
+    function onAvatarUpload(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => { state.avatar = rd.result; save(); applyStyle(); toast('Avatar updated'); };
+      rd.readAsDataURL(f);
+    }
+
+    function clearAvatar() { state.avatar = ''; save(); applyStyle(); toast('Avatar reset'); }
+
+    function setTheme(t) { if (PALETTES[t]) { state.theme = t; save(); applyStyle(); toast('Theme updated'); } }
+
+    function onWallpaperUpload(e) {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const rd = new FileReader();
+      rd.onload = () => { state.wallpaper = rd.result; save(); applyStyle(); toast('Wallpaper updated'); };
+      rd.readAsDataURL(f);
+    }
+
+    function clearWallpaper() { state.wallpaper = ''; save(); applyStyle(); toast('Wallpaper off'); }
+
+    /* CURRENCY & RING CRYPTO SWAP ANIMATION */
+    function setFiatCurrency(code) {
+      if (!CURRENCIES[code]) return;
+      state.currency = code;
+      save();
+      renderPortfolio(false, false);
+      toast(`Currency: ${code}`);
+    }
+
+    function setPreferredRingCrypto(sym) {
+      state.preferredRingCrypto = sym || 'BTC';
+      if (state.ringUnit !== 'FIAT') state.ringUnit = state.preferredRingCrypto;
+      save();
+      renderPortfolio(true, false);
+      toast(`Ring crypto: ${state.preferredRingCrypto}`);
+    }
+
+    function cycleRingUnit() {
+      const btn = document.getElementById('ring-cycle-btn');
+      if (btn) {
+        btn.classList.remove('spinning');
+        void btn.offsetWidth;
+        btn.classList.add('spinning');
+      }
+      const target = state.preferredRingCrypto || 'BTC';
+      state.ringUnit = (state.ringUnit === 'FIAT') ? target : 'FIAT';
+      save();
+      renderPortfolio(true, false);
+    }
+
+    function syncCurrencyUI() {
+      const c = cur();
+      const sel = document.getElementById('curr-select');
+      if (sel) sel.value = state.currency;
+      const rSel = document.getElementById('ring-crypto-select');
+      if (rSel) {
+        rSel.innerHTML = state.assets.map(a => `<option value="${a.symbol}">${a.name} (${a.symbol})</option>`).join('');
+        rSel.value = state.preferredRingCrypto || 'BTC';
+      }
+      const hint = document.getElementById('fx-hint');
+      if (hint) hint.textContent = `1 USD = ${c.rate.toFixed(2)} ${state.currency}`;
+    }
+
+    /* EXODUS-STYLE PULL-TO-REFRESH YELLOW WAVE */
+    (function initPullWave() {
+      const frame = document.getElementById('phone-frame');
+      const wrap = document.getElementById('ptr-wave-wrap');
+      const svg = document.getElementById('ptr-wave-svg');
+      let sy = 0, active = false, dist = 0;
+
+      function start(y) {
+        if (window.scrollY > 3) return;
+        sy = y; active = true; dist = 0;
+        wrap.classList.remove('refreshing');
+      }
+      function move(y) {
+        if (!active) return;
+        const d = y - sy;
+        if (d <= 0) { wrap.classList.remove('visible'); svg.style.transform = 'scaleY(0)'; return; }
+        dist = Math.min(d, 130);
+        wrap.classList.add('visible');
+        svg.style.transform = `scaleY(${Math.min(dist / 105, 1.15)})`;
+      }
+      function end() {
+        if (!active) return;
+        active = false;
+        if (dist >= 60) {
+          wrap.classList.add('refreshing');
+          state.assets.forEach(a => {
+            a.priceUsd = Number((a.priceUsd * (1 + (Math.random() - 0.48) * 0.004)).toFixed(2));
+          });
+          save();
+          renderPortfolio(false, true);
+          toast('Refreshed');
+          setTimeout(() => { wrap.classList.remove('visible', 'refreshing'); svg.style.transform = 'scaleY(0)'; }, 860);
+        } else {
+          wrap.classList.remove('visible');
+          svg.style.transform = 'scaleY(0)';
+        }
+        dist = 0;
+      }
+
+      frame.addEventListener('touchstart', e => { if (e.touches[0]) start(e.touches[0].clientY); }, { passive: true });
+      frame.addEventListener('touchmove', e => { if (e.touches[0]) move(e.touches[0].clientY); }, { passive: true });
+      frame.addEventListener('touchend', end, { passive: true });
+
+      let mDown = false;
+      frame.addEventListener('mousedown', e => {
+        if (e.target.closest('button, input, select, [contenteditable="true"]')) return;
+        mDown = true; start(e.clientY);
+      });
+      window.addEventListener('mousemove', e => { if (mDown) move(e.clientY); });
+      window.addEventListener('mouseup', () => { if (mDown) { mDown = false; end(); } });
+    })();
+
+    /* NAVIGATION */
+    function toggleSearch() {
+      const d = document.getElementById('search-drawer');
+      const inp = document.getElementById('search-input');
+      d.classList.toggle('open');
+      if (d.classList.contains('open')) inp.focus();
+      else { inp.value = ''; renderPortfolio(false, false); }
+    }
+
+    function openPage(name) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.dock-btn').forEach(b => b.classList.remove('active'));
+
+      const el = document.getElementById('page-' + name);
+      if (el) el.classList.add('active');
+
+      const navBtn = document.querySelector(`.dock-btn[data-nav="${name}"]`);
+      if (navBtn) navBtn.classList.add('active');
+
+      document.getElementById('main-top-bar').style.display = (name === 'portfolio') ? 'flex' : 'none';
+      if (name !== 'portfolio') document.getElementById('search-drawer').classList.remove('open');
+
+      if (name === 'portfolio') renderPortfolio(false, true);
+      if (name === 'swap') initSwap();
+      if (name === 'trade') initTrade();
+      if (name === 'settings') initSettings();
+    }
+
+    /* PENCIL EDIT MODE */
+    function togglePencilDrawer() {
+      state.pencilOpen = !state.pencilOpen;
+      if (!state.pencilOpen) state.editMode = false;
+      save();
+      syncEditState();
+    }
+
+    function toggleDirectEdit(on) {
+      state.editMode = Boolean(on);
+      save();
+      syncEditState();
+      toast(state.editMode ? 'Edit mode ON' : 'Edit mode OFF');
+    }
+
+    function syncEditState() {
+      document.body.setAttribute('data-edit-mode', String(state.editMode));
+      const tgl = document.getElementById('edit-mode-toggle');
+      const pBtn = document.getElementById('pencil-btn');
+      const pDrw = document.getElementById('pencil-drawer');
+      if (tgl) tgl.checked = state.editMode;
+      if (pBtn) pBtn.classList.toggle('active', state.pencilOpen);
+      if (pDrw) pDrw.classList.toggle('open', state.pencilOpen);
+      document.querySelectorAll('[data-editable]').forEach(el => {
+        el.contentEditable = state.editMode ? 'true' : 'false';
+      });
+    }
+
+    /* RING & PORTFOLIO RENDER */
+    function drawDonut() {
+      const svg = document.getElementById('donut-ring');
+      const totalUsd = state.assets.reduce((acc, a) => acc + a.amount * a.priceUsd, 0);
+      const r = 118;
+      const c = 2 * Math.PI * r;
+      let off = 0;
+
+      let out = `<circle cx="137" cy="137" r="${r}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="4"/>`;
+      if (totalUsd > 0) {
+        state.assets.forEach(a => {
+          const val = Math.max(0, a.amount * a.priceUsd);
+          const frac = val / totalUsd;
+          const seg = Math.max(0, frac * c - 5);
+          if (seg > 0) {
+            out += `<circle class="ring-arc" cx="137" cy="137" r="${r}" fill="none" stroke="${a.color}" stroke-width="4"
+              stroke-dasharray="${seg} ${c}" stroke-dashoffset="-${off}" stroke-linecap="round"/>`;
+            off += frac * c;
+          }
+        });
+      }
+      svg.innerHTML = out;
+    }
+
+    function buildFiatParts(baseUsd) {
+      const c = cur();
+      const formatted = fmt(toCur(baseUsd), c.dec);
+      const parts = formatted.split('.');
+      return {
+        sym: c.suffix ? '' : c.sym,
+        int: parts[0] || '0',
+        dec: (parts[1] !== undefined ? '.' + parts[1] : '') + (c.suffix ? ' ' + c.sym : '')
+      };
+    }
+
+    function buildCryptoParts(baseUsd, symbol) {
+      const asset = state.assets.find(x => x.symbol === symbol) || state.assets[0];
+      const px = asset && asset.priceUsd > 0 ? asset.priceUsd : 1;
+      const decs = px >= 10000 ? 4 : (px >= 500 ? 3 : 2);
+      const parts = fmt(baseUsd / px, decs).split('.');
+      const symMap = { BTC: '₿', ETH: 'Ξ', SOL: '◎' };
+      const hasGlyph = Boolean(symMap[asset.symbol]);
+      return {
+        sym: hasGlyph ? symMap[asset.symbol] : '',
+        int: parts[0] || '0',
+        dec: '.' + (parts[1] || '0'.repeat(decs)) + (hasGlyph ? '' : ' ' + asset.symbol),
+        name: asset.name,
+        symbol: asset.symbol
+      };
+    }
+
+    function renderPortfolio(animateSwap = false, staggerCards = false) {
+      syncCurrencyUI();
+      const q = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+      const list = document.getElementById('assets-list');
+      list.innerHTML = '';
+
+      let sumUsd = 0;
+      let visibleIdx = 0;
+      state.assets.forEach((a, idx) => {
+        const valUsd = a.amount * a.priceUsd;
+        sumUsd += valUsd;
+
+        if (q && !a.name.toLowerCase().includes(q) && !a.symbol.toLowerCase().includes(q)) return;
+
+        const isNeg = String(a.change).trim().startsWith('-');
+        const c = cur();
+        const prcFmt = fmt(toCur(a.priceUsd), c.dec);
+        const valFmt = fmt(toCur(valUsd), c.dec);
+
+        const priceText = c.suffix
+          ? `<span data-editable="price" data-idx="${idx}">${prcFmt}</span> ${c.sym}`
+          : `${c.sym}<span data-editable="price" data-idx="${idx}">${prcFmt}</span>`;
+
+        const fiatText = c.suffix
+          ? `<span data-editable="fiat" data-idx="${idx}">${valFmt}</span> ${c.sym}`
+          : `${c.sym}<span data-editable="fiat" data-idx="${idx}">${valFmt}</span>`;
+
+        const card = document.createElement('div');
+        card.className = 'asset-card' + (staggerCards ? ' stagger-anim' : '') + (lastHighlightedAssetId === a.id ? ' pulse-updated' : '');
+        card.style.setProperty('--stagger', `${visibleIdx * 55}ms`);
+        visibleIdx++;
+
+        card.onclick = (e) => {
+          if (state.editMode && e.target.closest('[data-editable]')) return;
+          openReceiveModal(idx);
+        };
+
+        card.innerHTML = `
+          <div class="asset-left">
+            <div class="asset-icon-box" style="background: linear-gradient(145deg, ${a.color}, ${a.color}b8); box-shadow: 0 6px 16px ${a.color}3d;">
+              ${LOGOS[a.id] || a.symbol}
+            </div>
+            <div class="asset-info">
+              <div class="asset-title-row">
+                <span>${a.name}</span>
+                ${a.badge ? `<span class="asset-badge-tag">${a.badge}</span>` : ''}
+              </div>
+              <div class="asset-sub-row">
+                <span>${priceText}</span>
+                <span class="${isNeg ? 'pct-down' : 'pct-up'}" data-editable="change" data-idx="${idx}">${a.change}</span>
+              </div>
+            </div>
+          </div>
+          <div class="asset-right">
+            <div class="asset-qty">
+              <span data-editable="amount" data-idx="${idx}">${Number(a.amount.toFixed(6))}</span> ${a.symbol}
+            </div>
+            <div class="asset-fiat">${fiatText}</div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      lastHighlightedAssetId = null;
+
+      const baseUsd = state.autoSum ? sumUsd : Number(state.manualTotalUsd || 0);
+      const unit = state.ringUnit || 'FIAT';
+      const chosenCrypto = state.preferredRingCrypto || 'BTC';
+
+      const fiatData = buildFiatParts(baseUsd);
+      const cryptoData = buildCryptoParts(baseUsd, chosenCrypto);
+
+      const pSym = document.getElementById('prim-sym');
+      const pInt = document.getElementById('prim-int');
+      const pDec = document.getElementById('prim-dec');
+
+      const sSym = document.getElementById('sec-sym');
+      const sInt = document.getElementById('sec-int');
+      const sDec = document.getElementById('sec-dec');
+      const subLbl = document.getElementById('ring-sub-label');
+
+      if (unit !== 'FIAT') {
+        pSym.textContent = cryptoData.sym;
+        pInt.textContent = cryptoData.int;
+        pDec.textContent = cryptoData.dec;
+
+        sSym.textContent = fiatData.sym;
+        sInt.textContent = fiatData.int;
+        sDec.textContent = fiatData.dec;
+
+        if (subLbl) subLbl.textContent = `${cryptoData.name} · ${state.currency}`;
+      } else {
+        pSym.textContent = fiatData.sym;
+        pInt.textContent = fiatData.int;
+        pDec.textContent = fiatData.dec;
+
+        sSym.textContent = cryptoData.sym;
+        sInt.textContent = cryptoData.int;
+        sDec.textContent = cryptoData.dec;
+
+        if (subLbl) subLbl.textContent = `Crypto · ${cryptoData.symbol}`;
+      }
+
+      if (animateSwap) {
+        const stage = document.getElementById('swap-stage');
+        stage.classList.remove('animating');
+        void stage.offsetWidth;
+        stage.classList.add('animating');
+      }
+
+      drawDonut();
+      bindInlineEdits();
+      syncEditState();
+    }
+
+    function bindInlineEdits() {
+      document.querySelectorAll('[data-editable]').forEach(el => {
+        el.onclick = e => { if (state.editMode) e.stopPropagation(); };
+        el.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); el.blur(); } };
+        el.onblur = () => {
+          const field = el.dataset.editable;
+          const idx = parseInt(el.dataset.idx, 10);
+          const raw = el.textContent.trim();
+
+          if (field === 'manualTotal') {
+            state.autoSum = false;
+            if (state.ringUnit === 'FIAT') {
+              state.manualTotalUsd = fromCur(parseNum(raw));
+            } else {
+              const asset = state.assets.find(x => x.symbol === state.ringUnit) || state.assets[0];
+              state.manualTotalUsd = parseNum(raw) * (asset ? asset.priceUsd : 1);
+            }
+          } else if (!Number.isNaN(idx) && state.assets[idx]) {
+            if (field === 'amount') state.assets[idx].amount = Math.max(0, parseNum(raw));
+            else if (field === 'price') state.assets[idx].priceUsd = Math.max(0, fromCur(parseNum(raw)));
+            else if (field === 'fiat') {
+              const u = Math.max(0, fromCur(parseNum(raw)));
+              if (state.assets[idx].priceUsd > 0) state.assets[idx].amount = Number((u / state.assets[idx].priceUsd).toFixed(6));
+            } else if (field === 'change') state.assets[idx].change = raw || '0.0%';
+          }
+          state.autoSum = true;
+          save();
+          renderPortfolio(false, false);
+          toast('Saved');
+        };
+      });
+    }
+
+    /* MODERN CRYPTO PILL RENDERER */
+    function renderCryptoPills(containerId, activeIdx, onSelectFnName) {
+      const box = document.getElementById(containerId);
+      if (!box) return;
+      box.innerHTML = state.assets.map((a, i) => `
+        <button type="button" class="crypto-pill-btn ${i === activeIdx ? 'active' : ''}" onclick="${onSelectFnName}(${i})">
+          <span class="crypto-mini-dot" style="background:${a.color};">${a.symbol.charAt(0)}</span>
+          <span>${a.symbol}</span>
+        </button>
+      `).join('');
+    }
+
+    /* SWAP */
+    function initSwap() {
+      const f = document.getElementById('swap-from');
+      const t = document.getElementById('swap-to');
+      f.innerHTML = state.assets.map((a, i) => `<option value="${i}" ${i === 1 ? 'selected' : ''}>${a.symbol}</option>`).join('');
+      t.innerHTML = state.assets.map((a, i) => `<option value="${i}" ${i === 0 ? 'selected' : ''}>${a.symbol}</option>`).join('');
+      syncSwapPills();
+      setSwapPct(0.5);
+    }
+
+    function syncSwapPills() {
+      const fi = parseInt(document.getElementById('swap-from').value, 10) || 0;
+      const ti = parseInt(document.getElementById('swap-to').value, 10) || 0;
+      renderCryptoPills('swap-from-pills', fi, 'selectSwapFrom');
+      renderCryptoPills('swap-to-pills', ti, 'selectSwapTo');
+    }
+
+    function selectSwapFrom(i) {
+      document.getElementById('swap-from').value = String(i);
+      syncSwapPills();
+      calcSwap();
+    }
+
+    function selectSwapTo(i) {
+      document.getElementById('swap-to').value = String(i);
+      syncSwapPills();
+      calcSwap();
+    }
+
+    function onSwapSelectChange() {
+      syncSwapPills();
+      calcSwap();
+    }
+
+    function setSwapPct(ratio, btn) {
+      if (btn) {
+        document.querySelectorAll('#page-swap .preset-chip').forEach(x => x.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      const fi = parseInt(document.getElementById('swap-from').value, 10) || 0;
+      document.getElementById('swap-in-amt').value = Number((state.assets[fi].amount * ratio).toFixed(5));
+      calcSwap();
+    }
+
+    function flipSwap() {
+      const f = document.getElementById('swap-from');
+      const t = document.getElementById('swap-to');
+      const tmp = f.value; f.value = t.value; t.value = tmp;
+      syncSwapPills();
+      setSwapPct(0.5);
+    }
+
+    function calcSwap() {
+      const fi = parseInt(document.getElementById('swap-from').value, 10) || 0;
+      const ti = parseInt(document.getElementById('swap-to').value, 10) || 0;
+      const qty = parseFloat(document.getElementById('swap-in-amt').value) || 0;
+      const fa = state.assets[fi], ta = state.assets[ti];
+
+      document.getElementById('swap-have-txt').textContent = `Have ${fa.amount} ${fa.symbol}`;
+      document.getElementById('swap-want-txt').textContent = `Want ${ta.symbol}`;
+
+      const inUsd = qty * fa.priceUsd;
+      const outUsd = inUsd * 0.994;
+      const outQty = ta.priceUsd > 0 ? outUsd / ta.priceUsd : 0;
+
+      document.getElementById('swap-from-fiat').textContent = fmtMoney(inUsd);
+      document.getElementById('swap-to-fiat').textContent = fmtMoney(outUsd);
+      document.getElementById('swap-out-amt').value = outQty.toFixed(5);
+    }
+
+    function executeSwap() {
+      const fi = parseInt(document.getElementById('swap-from').value, 10) || 0;
+      const ti = parseInt(document.getElementById('swap-to').value, 10) || 0;
+      const sq = parseFloat(document.getElementById('swap-in-amt').value) || 0;
+      const rq = parseFloat(document.getElementById('swap-out-amt').value) || 0;
+      if (fi === ti || sq <= 0 || sq > state.assets[fi].amount) { toast('Check amount'); return; }
+      state.assets[fi].amount = Number((state.assets[fi].amount - sq).toFixed(6));
+      state.assets[ti].amount = Number((state.assets[ti].amount + rq).toFixed(6));
+      state.autoSum = true;
+      lastHighlightedAssetId = state.assets[ti].id;
+      save();
+      openPage('portfolio');
+      toast('Swapped');
+    }
+
+    /* BUY / SELL WITH PHONE DIALER KEYPAD */
+    function openTradePage(side) {
+      state.tradeSide = side;
+      save();
+      openPage('trade');
+    }
+
+    function switchTradeSide(side) {
+      state.tradeSide = side;
+      save();
+      initTrade();
+    }
+
+    function selectTradeAsset(idx) {
+      state.tradeAssetIdx = idx;
+      const sel = document.getElementById('trade-asset');
+      if (sel) sel.value = String(idx);
+      save();
+      renderCryptoPills('trade-crypto-pills', state.tradeAssetIdx, 'selectTradeAsset');
+      refreshTradeKeypadUI(true);
+    }
+
+    function onTradeAssetChange() {
+      state.tradeAssetIdx = parseInt(document.getElementById('trade-asset').value, 10) || 0;
+      save();
+      renderCryptoPills('trade-crypto-pills', state.tradeAssetIdx, 'selectTradeAsset');
+      refreshTradeKeypadUI(false);
+    }
+
+    function toggleInputUnitMode() {
+      const a = state.assets[state.tradeAssetIdx] || state.assets[0];
+      const c = cur();
+      const currentVal = parseFloat(state.tradeRawStr) || 0;
+      if (state.tradeInputMode === 'FIAT') {
+        const usd = fromCur(currentVal);
+        const cryptoAmt = a.priceUsd > 0 ? usd / a.priceUsd : 0;
+        state.tradeInputMode = 'CRYPTO';
+        state.tradeRawStr = cryptoAmt > 0 ? String(Number(cryptoAmt.toFixed(5))) : '0';
+      } else {
+        const usd = currentVal * a.priceUsd;
+        const fiatVal = toCur(usd);
+        state.tradeInputMode = 'FIAT';
+        state.tradeRawStr = fiatVal > 0 ? String(Number(fiatVal.toFixed(c.dec))) : '0';
+      }
+      save();
+      refreshTradeKeypadUI(true);
+    }
+
+    function initTrade() {
+      const isBuy = state.tradeSide !== 'sell';
+      document.getElementById('trade-heading').textContent = isBuy ? 'BUY CRYPTO' : 'SELL CRYPTO';
+      document.getElementById('trade-submit-btn').textContent = isBuy ? 'Buy Now' : 'Sell Now';
+      document.getElementById('tab-buy').classList.toggle('active', isBuy);
+      document.getElementById('tab-sell').classList.toggle('active', !isBuy);
+
+      document.getElementById('t-pre-1').textContent = fmtMoney(250);
+      document.getElementById('t-pre-2').textContent = fmtMoney(1000);
+      document.getElementById('t-pre-3').textContent = fmtMoney(5000);
+
+      const sel = document.getElementById('trade-asset');
+      sel.innerHTML = state.assets.map((a, i) => `<option value="${i}" ${i === state.tradeAssetIdx ? 'selected' : ''}>${a.name} (${a.symbol})</option>`).join('');
+
+      renderCryptoPills('trade-crypto-pills', state.tradeAssetIdx, 'selectTradeAsset');
+      refreshTradeKeypadUI(false);
+    }
+
+    function pickTradePreset(usd, btn) {
+      document.querySelectorAll('#page-trade .preset-chip').forEach(x => x.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      const a = state.assets[state.tradeAssetIdx] || state.assets[0];
+      const c = cur();
+      if (state.tradeInputMode === 'CRYPTO') {
+        const q = a.priceUsd > 0 ? usd / a.priceUsd : 0;
+        state.tradeRawStr = String(Number(q.toFixed(5)));
+      } else {
+        state.tradeRawStr = String(Number(toCur(usd).toFixed(c.dec)));
+      }
+      save();
+      refreshTradeKeypadUI(true);
+    }
+
+    function pressDialKey(ch) {
+      document.querySelectorAll('#page-trade .preset-chip').forEach(x => x.classList.remove('active'));
+      let curStr = String(state.tradeRawStr || '0');
+      if (ch === '.') {
+        if (curStr.includes('.')) return;
+        curStr = curStr + '.';
+      } else {
+        if (curStr === '0') curStr = ch;
+        else {
+          if (curStr.length >= 12) return;
+          curStr = curStr + ch;
+        }
+      }
+      state.tradeRawStr = curStr;
+      save();
+      refreshTradeKeypadUI(true);
+    }
+
+    function pressBackspace() {
+      document.querySelectorAll('#page-trade .preset-chip').forEach(x => x.classList.remove('active'));
+      let curStr = String(state.tradeRawStr || '0');
+      if (curStr.length <= 1) {
+        curStr = '0';
+      } else {
+        curStr = curStr.slice(0, -1);
+        if (curStr.endsWith('.')) curStr = curStr.slice(0, -1) || '0';
+      }
+      state.tradeRawStr = curStr;
+      save();
+      refreshTradeKeypadUI(true);
+    }
+
+    function getTradeQuantities() {
+      const a = state.assets[state.tradeAssetIdx] || state.assets[0];
+      const rawNum = parseFloat(state.tradeRawStr) || 0;
+      if (state.tradeInputMode === 'CRYPTO') {
+        const cryptoQty = rawNum;
+        const usdVal = cryptoQty * a.priceUsd;
+        return { asset: a, cryptoQty, usdVal };
+      } else {
+        const usdVal = fromCur(rawNum);
+        const cryptoQty = a.priceUsd > 0 ? usdVal / a.priceUsd : 0;
+        return { asset: a, cryptoQty, usdVal };
+      }
+    }
+
+    function refreshTradeKeypadUI(bump = false) {
+      const { asset, cryptoQty, usdVal } = getTradeQuantities();
+      const c = cur();
+      const bigEl = document.getElementById('trade-big-val');
+      const altEl = document.getElementById('trade-alt-val');
+      const badgeEl = document.getElementById('input-unit-badge');
+      const afterEl = document.getElementById('trade-after-bal');
+
+      if (state.tradeInputMode === 'CRYPTO') {
+        bigEl.textContent = `${state.tradeRawStr || '0'} ${asset.symbol}`;
+        altEl.textContent = `≈ ${fmtMoney(usdVal)}`;
+        badgeEl.textContent = state.currency;
+      } else {
+        const dispStr = state.tradeRawStr || '0';
+        bigEl.textContent = c.suffix ? `${dispStr} ${c.sym}` : `${c.sym}${dispStr}`;
+        altEl.textContent = `≈ ${fmt(cryptoQty, 5)} ${asset.symbol}`;
+        badgeEl.textContent = asset.symbol;
+      }
+
+      const delta = state.tradeSide === 'sell' ? -cryptoQty : cryptoQty;
+      const nextBal = Math.max(0, asset.amount + delta);
+      afterEl.textContent = `${fmt(nextBal, 5)} ${asset.symbol}`;
+      afterEl.style.color = (state.tradeSide === 'sell' && cryptoQty > asset.amount) ? 'var(--red)' : 'var(--green)';
+
+      if (bump) {
+        const box = document.getElementById('keypad-display-box');
+        box.classList.remove('bump');
+        void box.offsetWidth;
+        box.classList.add('bump');
+      }
+    }
+
+    function confirmTrade() {
+      const { asset, cryptoQty } = getTradeQuantities();
+      if (!Number.isFinite(cryptoQty) || cryptoQty <= 0) {
+        toast('Enter amount > 0');
+        return;
+      }
+      const roundedQty = Number(cryptoQty.toFixed(6));
+      if (state.tradeSide === 'sell') {
+        if (roundedQty > asset.amount) {
+          toast(`Insufficient ${asset.symbol}`);
+          return;
+        }
+        asset.amount = Number((asset.amount - roundedQty).toFixed(6));
+        toast(`Sold ${roundedQty} ${asset.symbol}`);
+      } else {
+        asset.amount = Number((asset.amount + roundedQty).toFixed(6));
+        toast(`Bought +${roundedQty} ${asset.symbol}`);
+      }
+      state.autoSum = true;
+      lastHighlightedAssetId = asset.id;
+      save();
+      openPage('portfolio');
+    }
+
+    /* MODALS */
+    function openReceiveModal(idx = 0) {
+      const a = state.assets[idx] || state.assets[0];
+      document.getElementById('sheet-card').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <span style="font-weight:600;">Receive ${a.name}</span>
+          <button class="round-icon-btn" onclick="closeSheet()">✕</button>
+        </div>
+        <div style="background:#121122;border:1px solid rgba(255,255,255,0.08);border-radius:12px;padding:12px;font-family:monospace;font-size:11.5px;color:#b4b0ce;word-break:break-all;margin-bottom:14px;">${a.addr}</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-sm" style="height:46px;border-radius:23px;padding:0 16px;" onclick="setPreferredRingCrypto('${a.symbol}');closeSheet();">Set in 🔄</button>
+          <button class="cta-btn" style="height:46px;" onclick="navigator.clipboard?.writeText('${a.addr}');closeSheet();toast('Copied');">Copy Address</button>
+        </div>
+      `;
+      document.getElementById('sheet-bg').classList.add('open');
+    }
+
+    function openSendModal() {
+      const a = state.assets[0];
+      document.getElementById('sheet-card').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+          <span style="font-weight:600;">Send ${a.symbol}</span>
+          <button class="round-icon-btn" onclick="closeSheet()">✕</button>
+        </div>
+        <input type="text" class="input-sm" id="snd-addr" placeholder="Recipient address" style="padding:11px 12px;margin-bottom:10px;" />
+        <input type="number" step="any" class="input-sm" id="snd-amt" placeholder="Amount (${a.symbol}) — Max ${a.amount}" style="padding:11px 12px;margin-bottom:14px;" />
+        <button class="cta-btn" onclick="doSend()">Send</button>
+      `;
+      document.getElementById('sheet-bg').classList.add('open');
+    }
+
+    function doSend() {
+      const q = parseFloat(document.getElementById('snd-amt').value) || 0;
+      if (q <= 0 || q > state.assets[0].amount) { toast('Invalid amount'); return; }
+      state.assets[0].amount = Number((state.assets[0].amount - q).toFixed(6));
+      state.autoSum = true;
+      lastHighlightedAssetId = state.assets[0].id;
+      save(); closeSheet(); renderPortfolio(false, true); toast('Sent');
+    }
+
+    function openActivity() {
+      document.getElementById('sheet-card').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <span style="font-weight:600;">Activity</span>
+          <button class="round-icon-btn" onclick="closeSheet()">✕</button>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          ${state.txs.map(t => `
+            <div style="background:#141326;border-radius:12px;padding:11px 13px;display:flex;justify-content:space-between;font-size:13px;">
+              <div><div>${t.title}</div><div style="font-size:11px;color:#9591b5;">${t.sub}</div></div>
+              <div style="text-align:right;"><div style="color:var(--green);font-weight:600;">${t.amt}</div><div style="font-size:11px;color:#9591b5;">${fmtMoney(t.usd)}</div></div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      document.getElementById('sheet-bg').classList.add('open');
+    }
+
+    function openHomeScreenGuide() {
+      document.getElementById('sheet-card').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            ${EXODUS_LOGO_SVG.replace('width="44" height="44"', 'width="32" height="32"')}
+            <span style="font-weight:700;">Add to Home Screen</span>
+          </div>
+          <button class="round-icon-btn" onclick="closeSheet()">✕</button>
+        </div>
+        <div style="font-size:13px;color:#d6d2f0;line-height:1.55;">
+          1. Open this page in <b>Safari</b> on iPhone.<br/>
+          2. Tap the <b>Share</b> icon at the bottom.<br/>
+          3. Scroll down and tap <b>Add to Home Screen</b>.<br/>
+          4. Launches full-screen with safe-area support and no black bars.
+        </div>
+        <button class="cta-btn" style="margin-top:16px;height:44px;" onclick="closeSheet()">Got It</button>
+      `;
+      document.getElementById('sheet-bg').classList.add('open');
+    }
+
+    function closeSheet() { document.getElementById('sheet-bg').classList.remove('open'); }
+
+    /* SETTINGS DRAWER */
+    function initSettings() {
+      syncCurrencyUI();
+      syncEditState();
+      const box = document.getElementById('edit-inputs-list');
+      box.innerHTML = state.assets.map((a, i) => `
+        <div class="edit-grid-row">
+          <span style="font-size:12px;font-weight:600;color:${a.color};">${a.symbol}</span>
+          <input type="number" step="any" class="input-sm" id="ed-bal-${i}" value="${a.amount}" />
+          <input type="number" step="any" class="input-sm" id="ed-prc-${i}" value="${Number(toCur(a.priceUsd).toFixed(cur().dec))}" />
+        </div>
+      `).join('');
+    }
+
+    function saveEditDrawer() {
+      state.assets.forEach((a, i) => {
+        const b = parseFloat(document.getElementById(`ed-bal-${i}`).value);
+        const p = parseFloat(document.getElementById(`ed-prc-${i}`).value);
+        if (Number.isFinite(b) && b >= 0) a.amount = b;
+        if (Number.isFinite(p) && p >= 0) a.priceUsd = fromCur(p);
+      });
+      state.autoSum = true;
+      save(); renderPortfolio(false, true); toast('Saved');
+    }
+
+    function resetAll() {
+      state = clone(DEFAULTS);
+      save(); applyStyle(); renderPortfolio(false, true); initSettings(); toast('Reset');
+    }
+
+    applyStyle();
+    renderPortfolio(false, true);
+  </script>
+</body>
+</html>
