@@ -1,1 +1,0 @@
-# wiktorQpl.github.io
